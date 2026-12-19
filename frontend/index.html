@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="description" content="AeroPulse AI — Predict flight delays with ML, historical insights, and a RAG-powered aviation advisor." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AeroPulse AI" />
+  <title>AeroPulse AI — Flight Delay Predictor</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#predict" data-view="predict">
+        <img src="/icons/icon.svg" alt="AeroPulse AI" class="brand-icon" />
+        <div>
+          <span class="brand-name">AeroPulse AI</span>
+          <span class="brand-tag">Flight Delay Intelligence</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button class="nav-btn active" data-view="predict">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Predict
+        </button>
+        <button class="nav-btn" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          Analytics
+        </button>
+        <button class="nav-btn" data-view="watchlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          Watchlist <span class="nav-count" id="watchlist-count" hidden>0</span>
+        </button>
+        <button class="nav-btn" data-view="advisor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          AI Advisor
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="status-pill" title="Backend status">
+          <span class="status-dot"></span>
+          <span id="status-text">Connecting...</span>
+        </span>
+        <button class="icon-btn" id="install-btn" hidden title="Install AeroPulse AI app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" title="Toggle dark mode">
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="Settings & system info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: PREDICT ==================== -->
+    <section class="view active" id="view-predict">
+      <!-- Hero Banner -->
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="badge-glass">ML Neural Network</span>
+            <span class="badge-glass">RAG Advisor</span>
+            <span class="badge-glass" id="hero-flights-badge">2024 Flight Data</span>
+          </div>
+          <h1>Predict Delays.<br />Travel Smarter.</h1>
+          <p>Instant departure risk forecasts powered by historical US flight performance, time-slot optimization, and an evidence-grounded aviation advisor.</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 360 220" class="radar-svg">
+            <defs>
+              <radialGradient id="radarGlow" cx="50%" cy="55%" r="55%">
+                <stop offset="0%" stop-color="#34d399" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#064e3b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="360" height="220" rx="18" fill="rgba(255,255,255,0.06)"/>
+            <circle cx="180" cy="120" r="105" fill="url(#radarGlow)"/>
+            <circle cx="180" cy="120" r="90" fill="none" stroke="rgba(255,255,255,0.16)" stroke-dasharray="4 6"/>
+            <circle cx="180" cy="120" r="56" fill="none" stroke="rgba(255,255,255,0.18)"/>
+            <path d="M56 146 Q180 34 304 114" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-dasharray="6 5" class="route-dash"/>
+            <circle cx="56" cy="146" r="6" fill="#ffffff"/>
+            <circle cx="56" cy="146" r="12" fill="none" stroke="#6ee7b7" stroke-opacity="0.5"/>
+            <circle cx="304" cy="114" r="6" fill="#34d399"/>
+            <circle cx="304" cy="114" r="12" fill="none" stroke="#34d399" stroke-opacity="0.5"/>
+            <g transform="translate(182 77) rotate(12)">
+              <path d="M14 0 L-8 -9 L-3 0 L-8 9 Z" fill="#ffffff"/>
+            </g>
+            <text x="56" y="176" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="700" font-family="system-ui, sans-serif">ORIGIN</text>
+            <text x="304" y="144" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="700" font-family="system-ui, sans-serif">DEST</text>
+            <rect x="118" y="166" width="124" height="32" rx="16" fill="rgba(6,78,59,0.75)" stroke="rgba(110,231,183,0.4)"/>
+            <text x="180" y="186" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="600" font-family="system-ui, sans-serif">REAL-TIME RISK MODEL</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Prediction Form Card -->
+      <div class="card form-card">
+        <form id="predict-form">
+          <div class="form-grid">
+            <div class="field">
+              <label for="airline-select">Airline Carrier</label>
+              <select id="airline-select" required></select>
+            </div>
+
+            <div class="field route-pair">
+              <div class="airport-col">
+                <label for="origin-select">Origin Airport</label>
+                <select id="origin-select" required></select>
+              </div>
+              <button type="button" class="swap-btn" id="swap-btn" title="Swap origin and destination" aria-label="Swap airports">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </button>
+              <div class="airport-col">
+                <label for="dest-select">Destination Airport</label>
+                <select id="dest-select" required></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="date-input">Travel Date</label>
+              <input type="date" id="date-input" required />
+            </div>
+
+            <div class="field">
+              <label for="time-input">Departure Time</label>
+              <input type="time" id="time-input" value="12:00" required />
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <div class="quick-times" aria-label="Quick departure time presets">
+              <span class="quick-label">Quick time:</span>
+              <button type="button" class="chip-btn" data-time="06:00">6 AM</button>
+              <button type="button" class="chip-btn" data-time="09:00">9 AM</button>
+              <button type="button" class="chip-btn active" data-time="12:00">12 PM</button>
+              <button type="button" class="chip-btn" data-time="15:00">3 PM</button>
+              <button type="button" class="chip-btn" data-time="18:00">6 PM</button>
+              <button type="button" class="chip-btn" data-time="21:00">9 PM</button>
+            </div>
+
+            <button type="submit" class="primary-btn" id="predict-btn">
+              <span class="btn-label">Analyze Flight Risk</span>
+              <span class="btn-spinner" hidden></span>
+            </button>
+          </div>
+          <p class="form-error" id="form-error" hidden></p>
+        </form>
+      </div>
+
+      <!-- RESULTS DASHBOARD -->
+      <div id="results-section" hidden>
+        <div class="results-grid">
+          <!-- 1. Risk Gauge Card -->
+          <div class="card risk-card" id="risk-card">
+            <div class="card-head">
+              <span class="card-eyebrow">Delay Forecast</span>
+              <div class="card-head-actions">
+                <button class="pill-btn" id="save-watchlist-btn" title="Save to Watchlist">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span id="save-watchlist-label">Save</span>
+                </button>
+                <button class="pill-btn" id="print-btn" title="Print or save brief">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 200 200" class="gauge-svg">
+                <circle cx="100" cy="100" r="82" class="gauge-track"/>
+                <circle cx="100" cy="100" r="82" class="gauge-fill" id="gauge-fill"
+                        stroke-dasharray="515.22" stroke-dashoffset="515.22"/>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-value" id="gauge-value">0%</div>
+                <div class="gauge-sub">Delay Probability</div>
+              </div>
+            </div>
+
+            <div class="risk-badge" id="risk-badge">ON TIME EXPECTED</div>
+            <p class="risk-meta" id="risk-meta"></p>
+          </div>
+
+          <!-- 2. Route Map & Key Facts Card -->
+          <div class="card route-card">
+            <div class="card-head">
+              <span class="card-eyebrow">Route Overview</span>
+              <span class="mono-tag" id="model-tag">MLPClassifier</span>
+            </div>
+            <div class="route-header">
+              <div class="route-code-box">
+                <div class="iata" id="res-origin-code">ATL</div>
+                <div class="city" id="res-origin-city">Atlanta, GA</div>
+              </div>
+              <div class="route-line-box">
+                <svg viewBox="0 0 180 56" class="route-mini-svg">
+                  <path d="M12 42 Q90 2 168 42" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>
+                  <circle cx="12" cy="42" r="4" fill="currentColor"/>
+                  <circle cx="168" cy="42" r="4" fill="currentColor"/>
+                  <g transform="translate(90 20)">
+                    <path d="M9 0 L-6 -6 L-2 0 L-6 6 Z" fill="currentColor"/>
+                  </g>
+                </svg>
+                <div class="route-dist" id="res-distance">— mi</div>
+              </div>
+              <div class="route-code-box right">
+                <div class="iata" id="res-dest-code">LAX</div>
+                <div class="city" id="res-dest-city">Los Angeles, CA</div>
+              </div>
+            </div>
+
+            <div class="route-kpis">
+              <div class="mini-kpi">
+                <span class="mini-kpi-label">Est. Duration</span>
+                <strong id="res-duration">—</strong>
+              </div>
+              <div class="mini-kpi">
+                <span class="mini-kpi-label">Historical Delay Rate</span>
+                <strong id="res-route-rate">—</strong>
+              </div>
+              <div class="mini-kpi">
+                <span class="mini-kpi-label">Recorded Flights</span>
+                <strong id="res-route-count">—</strong>
+              </div>
+              <div class="mini-kpi">
+                <span class="mini-kpi-label">Best Slot Same Day</span>
+                <strong id="res-best-slot">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Time Comparison + Delay Breakdown -->
+        <div class="results-grid two-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <span class="card-eyebrow">Smart Reschedule</span>
+                <h3>Risk by Departure Time</h3>
+              </div>
+              <span class="hint-text">Click a bar to test</span>
+            </div>
+            <div id="time-chart" class="chart-box"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <span class="card-eyebrow">Historical Root Causes</span>
+                <h3>Average Delay Breakdown</h3>
+              </div>
+              <span class="hint-text">Minutes when delayed</span>
+            </div>
+            <div id="reasons-chart" class="bars-box"></div>
+          </div>
+        </div>
+
+        <!-- 4. Airline Comparison + AI Advisor -->
+        <div class="results-grid two-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <span class="card-eyebrow">Carrier Benchmark</span>
+                <h3>Lower-Risk Airlines on This Route</h3>
+              </div>
+            </div>
+            <div id="airline-compare-chart" class="bars-box"></div>
+          </div>
+
+          <div class="card advisor-card">
+            <div class="card-head">
+              <div>
+                <span class="card-eyebrow">RAG Travel Advisor</span>
+                <h3>Detailed Risk Analysis</h3>
+              </div>
+              <span class="provider-badge" id="advisor-provider">Local RAG</span>
+            </div>
+            <p class="advisor-text" id="advisor-interpretation"></p>
+            <div class="advisor-subhead">Key Factors</div>
+            <div class="factor-list" id="advisor-factors"></div>
+            <div class="advisor-subhead">Recommended Actions</div>
+            <ul class="tips-list" id="advisor-tips"></ul>
+            <div class="sources-row" id="advisor-sources"></div>
+            <button type="button" class="secondary-btn" id="open-chat-btn">
+              Ask Follow-Up Questions in AI Advisor →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="disclaimer">
+        Predictions are estimates trained on historical US flight records. Always confirm official departure status with your airline.
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: ANALYTICS ==================== -->
+    <section class="view" id="view-analytics">
+      <div class="section-head">
+        <h2>Historical Flight Analytics</h2>
+        <p>Patterns extracted from the project's US domestic flight dataset.</p>
+      </div>
+
+      <div class="kpi-strip" id="analytics-kpis"></div>
+
+      <div class="results-grid two-col">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-eyebrow">Diurnal Curve</span>
+              <h3>Delay Rate by Hour of Day</h3>
+            </div>
+          </div>
+          <div id="analytics-hourly" class="chart-box tall"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-eyebrow">Seasonality</span>
+              <h3>Delay Rate by Month</h3>
+            </div>
+          </div>
+          <div id="analytics-monthly" class="chart-box tall"></div>
+        </div>
+      </div>
+
+      <div class="results-grid two-col">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-eyebrow">Weekly Pattern</span>
+              <h3>Delay Rate by Day of Week</h3>
+            </div>
+          </div>
+          <div id="analytics-dow" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-eyebrow">Network Causes</span>
+              <h3>Overall Delay Contributors</h3>
+            </div>
+          </div>
+          <div id="analytics-reasons" class="bars-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="card-eyebrow">Carrier Leaderboard</span>
+            <h3>Airlines Ranked by On-Time Reliability</h3>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="airlines-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Carrier</th>
+                <th>Code</th>
+                <th>Flights</th>
+                <th>Delay Rate</th>
+                <th>Avg Dep Delay</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="results-grid two-col">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-eyebrow">Top Performers</span>
+              <h3>Most Reliable Airports</h3>
+            </div>
+          </div>
+          <div id="best-airports-list" class="bars-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="card-eyebrow">Watch Closely</span>
+              <h3>Highest-Delay Airports</h3>
+            </div>
+          </div>
+          <div id="worst-airports-list" class="bars-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: WATCHLIST ==================== -->
+    <section class="view" id="view-watchlist">
+      <div class="section-head split">
+        <div>
+          <h2>Saved Watchlist</h2>
+          <p>Compare your saved flight analyses side-by-side. Stored privately on this device.</p>
+        </div>
+        <button class="pill-btn danger" id="clear-watchlist-btn">Clear All</button>
+      </div>
+      <div id="watchlist-empty" class="empty-state card">
+        <div class="empty-icon">✈️</div>
+        <h3>No saved flights yet</h3>
+        <p>Run a prediction and tap <strong>Save</strong> to bookmark flights here for quick comparison.</p>
+        <button class="primary-btn" data-goto="predict">Analyze a Flight</button>
+      </div>
+      <div id="watchlist-grid" class="watchlist-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: AI ADVISOR CHAT ==================== -->
+    <section class="view" id="view-advisor">
+      <div class="section-head">
+        <h2>AI Travel Advisor</h2>
+        <p>Ask grounded questions about delay causes, optimal times, alternative carriers, or passenger rights.</p>
+      </div>
+
+      <div class="card chat-shell">
+        <div class="chat-context-bar" id="chat-context-bar">
+          <span id="chat-context-text">No flight selected yet — general aviation knowledge active.</span>
+          <button class="pill-btn" id="clear-chat-btn">New Chat</button>
+        </div>
+
+        <div class="chat-suggestions" id="chat-suggestions">
+          <button class="chip-btn" data-q="Why is this flight at risk of delay?">Why is this flight risky?</button>
+          <button class="chip-btn" data-q="What is the best time of day to fly this route?">Best time to fly?</button>
+          <button class="chip-btn" data-q="What alternative airlines have lower risk?">Alternative airlines?</button>
+          <button class="chip-btn" data-q="What compensation or vouchers can I ask for if delayed?">Compensation rights?</button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <form class="chat-input-bar" id="chat-form">
+          <input type="text" id="chat-input" placeholder="Ask about alternatives, delay reasons, weather, or travel tips..." autocomplete="off" required />
+          <button type="submit" class="primary-btn" id="chat-send-btn">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bottom-btn active" data-view="predict">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <span>Predict</span>
+    </button>
+    <button class="bottom-btn" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <span>Analytics</span>
+    </button>
+    <button class="bottom-btn" data-view="watchlist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>Watchlist</span>
+    </button>
+    <button class="bottom-btn" data-view="advisor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Advisor</span>
+    </button>
+  </nav>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="card-head">
+        <h3 id="settings-title">Settings & System Status</h3>
+        <button class="icon-btn" id="close-settings-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="system-grid" id="system-grid"></div>
+
+      <div class="field" style="margin-top: 16px;">
+        <label for="groq-key-input">Optional Groq API Key (stored only in this browser)</label>
+        <input type="password" id="groq-key-input" placeholder="gsk_... (leave blank to use server .env or Local RAG)" />
+        <small class="hint-text">When blank, AeroPulse uses the server's `.env` key if set, or automatically falls back to Local RAG.</small>
+      </div>
+
+      <div class="modal-actions">
+        <button class="pill-btn danger" id="clear-key-btn">Clear Browser Key</button>
+        <button class="primary-btn" id="save-key-btn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "flight_knowledge_0",
+    "title": "Weather Delays: Impact and Mitigation",
+    "category": "weather",
+    "keywords": ["weather", "thunderstorm", "fog", "snow", "wind", "hurricane", "winter", "rain", "ice", "storm", "visibility"],
+    "content": "Weather is the leading cause of flight delays, accounting for 70% of all delays during peak seasons. Common weather factors include thunderstorms, fog, snow, and high winds.\n\nPassenger Advice:\n- Check weather forecasts for both departure and arrival cities 24-48 hours before travel\n- Book morning flights when weather is typically more stable\n- Avoid travel during hurricane season (June-November) in affected regions\n- Consider purchasing travel insurance for weather-related cancellations\n- Allow extra connection time during winter months\n\nAirlines cannot control weather delays, so compensation is typically not provided. However, they may offer rebooking options or accommodations depending on severity."
+  },
+  {
+    "id": "flight_knowledge_1",
+    "title": "Carrier Delays: Operational Issues",
+    "category": "carrier",
+    "keywords": ["carrier", "airline", "maintenance", "crew", "staffing", "baggage", "cleaning", "fueling", "operational", "mechanical", "controllable"],
+    "content": "Carrier delays are airline-specific operational problems including maintenance issues and aircraft inspections, crew scheduling problems and staffing shortages, baggage loading delays, aircraft cleaning and servicing, and fueling delays.\n\nPassenger Rights:\n- For controllable delays over 3 hours, passengers may be entitled to compensation\n- Request meal vouchers for delays over 2 hours\n- Ask about rebooking on partner airlines\n- Document delay reasons for potential reimbursement claims\n\nPrevention Tips:\n- Choose airlines with better on-time performance records\n- Avoid the first flight on an aircraft's daily schedule when prone to maintenance delays\n- Join airline loyalty programs for priority rebooking"
+  },
+  {
+    "id": "flight_knowledge_2",
+    "title": "Late Aircraft Delays: The Ripple Effect",
+    "category": "late_aircraft",
+    "keywords": ["late", "aircraft", "incoming", "cascade", "ripple", "connection", "turnaround", "evening", "previous", "hub"],
+    "content": "Late aircraft delays occur when the incoming aircraft is delayed, creating a cascading effect. These account for 25-30% of all delays and are more common during peak travel times (holidays, summer), evening and late-night flights, and airports with tight turnaround schedules.\n\nRisk Factors:\n- Short connection times between flights\n- Aircraft with multiple daily legs\n- Busy hub airports during rush hours\n\nMitigation Strategies:\n- Book direct flights when possible\n- Choose flights earlier in the day (aircraft is less likely to be delayed from previous legs)\n- Avoid minimum connection times; add 30-60 minute buffer\n- Monitor your incoming aircraft's status using flight tracking apps\n- Consider non-hub routing for more reliable schedules"
+  },
+  {
+    "id": "flight_knowledge_3",
+    "title": "National Air System (NAS) Delays: Air Traffic Control Issues",
+    "category": "nas",
+    "keywords": ["nas", "atc", "air traffic", "congestion", "runway", "volume", "construction", "outage", "hub", "faa", "airspace"],
+    "content": "National Air System (NAS) delays are caused by air traffic control constraints, heavy traffic volume at airports, airport construction or runway closures, airspace congestion, and non-weather issues like equipment outages.\n\nHigh-Risk Scenarios:\n- Major hub airports (ATL, ORD, LAX, DFW, DEN)\n- Peak travel hours: 6-9 AM and 4-8 PM\n- Summer vacation season and holiday periods\n- Routes through busy airspace corridors\n\nTraveler Tips:\n- Book flights during off-peak hours (10 AM - 2 PM)\n- Avoid mega-hub connections when possible\n- Check FAA delay information before departure\n- Subscribe to airline alerts for real-time updates\n- Consider smaller regional airports with less congestion"
+  },
+  {
+    "id": "flight_knowledge_4",
+    "title": "Security Delays: TSA and Safety Protocols",
+    "category": "security",
+    "keywords": ["security", "tsa", "screening", "checkpoint", "precheck", "clear", "baggage", "safety", "threat"],
+    "content": "Security delays are relatively rare but can occur due to enhanced security screenings, suspicious items or unattended baggage, TSA staffing shortages, equipment malfunctions at checkpoints, and special security events or threats.\n\nPrevention Measures:\n- Arrive at least 2 hours early for domestic flights (3 hours international)\n- Enroll in TSA PreCheck or CLEAR for expedited screening\n- Pack carry-ons properly: liquids in 3.4oz containers, laptops accessible\n- Avoid busy screening times: Monday mornings, Friday afternoons\n- Check TSA wait times online before heading to airport\n\nNote: Security delays are considered uncontrollable and typically not compensated."
+  },
+  {
+    "id": "flight_knowledge_5",
+    "title": "Seasonal Flight Delay Patterns",
+    "category": "seasonal",
+    "keywords": ["season", "summer", "winter", "spring", "fall", "autumn", "holiday", "thanksgiving", "christmas", "de-icing", "june", "july", "august", "december"],
+    "content": "Summer (June-August):\n- Highest delay rates due to thunderstorms and peak travel demand\n- Afternoon and evening flights most affected\n- Southern and Midwest routes particularly vulnerable to weather\n\nWinter (December-February):\n- Snow and ice delays in northern regions\n- Holiday travel creates capacity issues\n- De-icing procedures add 15-45 minutes to departures\n\nSpring (March-May):\n- Moderate delay rates; tornado season affects central US routes; generally the best time for reliable travel\n\nFall (September-November):\n- Hurricane season through November on coastal routes\n- Thanksgiving period sees highest travel volume\n- Best travel period: September and early October"
+  },
+  {
+    "id": "flight_knowledge_6",
+    "title": "High-Risk Routes and Airports",
+    "category": "airports",
+    "keywords": ["airport", "route", "ewr", "ord", "sfo", "lga", "fll", "slc", "sea", "pdx", "phx", "atl", "jfk", "reliable", "worst", "best", "connection"],
+    "content": "Airports with Highest Delay Rates:\n- Newark (EWR): Congestion and weather\n- Chicago O'Hare (ORD): Winter weather and volume\n- San Francisco (SFO): Fog and single-runway operations\n- LaGuardia (LGA): Space constraints and weather\n- Fort Lauderdale (FLL): Thunderstorms and traffic\n\nMost Reliable Airports:\n- Salt Lake City (SLC): Good weather and efficient operations\n- Seattle (SEA): Modern infrastructure\n- Portland (PDX): Consistent on-time performance\n- Phoenix (PHX): Favorable weather year-round\n\nHigh-Risk Connections:\n- Any connection through ORD, EWR, ATL during peak hours\n- Florida-bound flights in hurricane season\n- Midwest routes during winter months\n- Cross-country red-eye flights (aircraft positioning issues)"
+  },
+  {
+    "id": "flight_knowledge_7",
+    "title": "Optimal Flight Times for On-Time Performance",
+    "category": "timing",
+    "keywords": ["time", "morning", "afternoon", "evening", "night", "early", "optimal", "best time", "schedule", "red-eye", "hour", "when"],
+    "content": "Best Times to Fly:\n- Early morning flights (6-8 AM): 85% on-time rate\n- Mid-morning flights (9-11 AM): 78% on-time rate\n- Fewer delays as aircraft and crew are fresh\n\nModerate Risk:\n- Midday flights (12-3 PM): 70% on-time rate\n- Early delays start accumulating\n\nHighest Risk:\n- Late afternoon (4-7 PM): 62% on-time rate\n- Evening flights (8-10 PM): 58% on-time rate\n- Cascading delays from earlier flights, fully developed weather systems, and crew duty time limitations\n\nStrategy: Always book the earliest available flight for critical trips."
+  },
+  {
+    "id": "flight_knowledge_8",
+    "title": "Passenger Rights and Compensation for Delays",
+    "category": "compensation",
+    "keywords": ["rights", "compensation", "refund", "voucher", "hotel", "eu261", "money", "meal", "owed", "reimburse", "receipt", "bag"],
+    "content": "US Domestic Flights:\n- No federal requirement for compensation on domestic delays\n- Airlines must refund checked bag fees if bags are significantly delayed\n- Passengers can request meal vouchers for extended delays (typically 2+ hours)\n- Hotel accommodations may be provided for overnight delays (controllable delays only)\n\nInternational Flights (EU261 Regulation):\n- EUR 250-600 compensation for delays over 3 hours (distance-dependent)\n- Applies to flights departing EU or arriving on EU carriers\n- Compensation not required for extraordinary circumstances (weather, ATC)\n\nWhat to Request During Delays:\n1. Rebooking on next available flight (same airline or partner)\n2. Meal vouchers for delays over 2 hours\n3. Hotel and ground transportation for overnight delays\n4. Written documentation of delay reason\n5. Keep photos of delay screens and all receipts"
+  },
+  {
+    "id": "flight_knowledge_9",
+    "title": "Alternative Travel Strategies When Delays Are Predicted",
+    "category": "alternatives",
+    "keywords": ["alternative", "rebook", "cancel", "strategy", "insurance", "train", "amtrak", "drive", "nearby", "change", "option", "better", "tip", "advice"],
+    "content": "High Delay Risk (60%+ probability) Options:\n\n1. Change Airlines: Check if other carriers have flights on the same route or connect through different hubs. Compare price vs. rebooking fees.\n2. Adjust Travel Time: Move to an earlier flight, split the journey over two days with an overnight stop, or travel the day before for critical appointments.\n3. Alternative Transportation: For routes under 300 miles, consider train or car (Amtrak offers reliable service on certain corridors).\n4. Different Airport: Check nearby airports (e.g., BWI instead of DCA). Regional airports often have better on-time records.\n5. Travel Insurance: Consider cancel-for-any-reason coverage (typically must be purchased within 14 days of initial deposit)."
+  }
+]

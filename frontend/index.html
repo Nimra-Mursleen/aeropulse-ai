@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#059669" />
   <meta name="description" content="AeroPulse AI — Predict flight delays with ML, historical insights, and a RAG-powered aviation advisor." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="AeroPulse AI" />
   <title>AeroPulse AI — Flight Delay Predictor</title>
   <link rel="manifest" href="/manifest.json" />
@@ -42,6 +42,10 @@
         <button class="nav-btn" data-view="advisor">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           AI Advisor
+        </button>
+        <button class="nav-btn" data-view="plans">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Plans
         </button>
       </nav>
 
@@ -100,7 +104,7 @@
             </g>
             <text x="56" y="176" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="700" font-family="system-ui, sans-serif">ORIGIN</text>
             <text x="304" y="144" text-anchor="middle" fill="#d1fae5" font-size="12" font-weight="700" font-family="system-ui, sans-serif">DEST</text>
-            <rect x="118" y="166" width="124" height="32" rx="16" fill="rgba(6,78,59,0.75)" stroke="rgba(110,231,183,0.4)"/>
+            <rect x="86" y="166" width="188" height="32" rx="16" fill="rgba(6,78,59,0.75)" stroke="rgba(110,231,183,0.4)"/>
             <text x="180" y="186" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="600" font-family="system-ui, sans-serif">REAL-TIME RISK MODEL</text>
           </svg>
         </div>
@@ -122,6 +126,7 @@
               </div>
               <button type="button" class="swap-btn" id="swap-btn" title="Swap origin and destination" aria-label="Swap airports">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                <span class="swap-text">Swap Airports</span>
               </button>
               <div class="airport-col">
                 <label for="dest-select">Destination Airport</label>
@@ -451,6 +456,71 @@
         </form>
       </div>
     </section>
+
+    <!-- ==================== VIEW 5: PLANS & PRICING ==================== -->
+    <section class="view" id="view-plans">
+      <div class="section-head">
+        <h2>Plans &amp; Pricing</h2>
+        <p>Simple plans built for everyday flyers and travel agencies. <strong>Beta notice:</strong> all core features are free while we collect early feedback.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="card price-card">
+          <div class="price-head">
+            <span class="card-eyebrow">Starter</span>
+            <h3>Free Starter</h3>
+            <div class="price-num">$0<span>/month</span></div>
+            <p class="price-sub">Great for occasional trips &amp; trying AeroPulse AI.</p>
+          </div>
+          <ul class="price-features">
+            <li>ML flight delay risk forecast</li>
+            <li>6 departure time-slot comparisons</li>
+            <li>Cross-airline route benchmarking</li>
+            <li>Historical analytics dashboard</li>
+            <li>Built-in Local RAG travel tips</li>
+            <li>Installable PWA &amp; Windows desktop app</li>
+          </ul>
+          <button class="secondary-btn" data-goto="predict">Current Active Plan</button>
+        </div>
+
+        <div class="card price-card featured">
+          <div class="price-popular">Most Popular</div>
+          <div class="price-head">
+            <span class="card-eyebrow">Frequent Flyers</span>
+            <h3>Pro Traveler</h3>
+            <div class="price-num">$6<span>/month</span></div>
+            <p class="price-sub">Or <strong>$49/year</strong> (save ~32%) · billing launches in Phase 2.</p>
+          </div>
+          <ul class="price-features">
+            <li>Everything in Free Starter</li>
+            <li>Unlimited daily flight checks</li>
+            <li>Full Groq Llama 3.3 70B AI chat</li>
+            <li>Cloud-synced watchlist across devices</li>
+            <li>Live weather &amp; delay alerts <em>(roadmap)</em></li>
+            <li>Ad-free printable trip briefs</li>
+          </ul>
+          <button class="primary-btn" data-plan="Pro Traveler">Join Pro Early Access</button>
+        </div>
+
+        <div class="card price-card">
+          <div class="price-head">
+            <span class="card-eyebrow">Business &amp; Teams</span>
+            <h3>Agency API</h3>
+            <div class="price-num">$49<span>/month</span></div>
+            <p class="price-sub">Built for small travel agencies &amp; trip planners.</p>
+          </div>
+          <ul class="price-features">
+            <li>Everything in Pro Traveler</li>
+            <li>Up to 5,000 REST API requests / month</li>
+            <li>White-label client risk summary sheets</li>
+            <li>Team access &amp; usage dashboard</li>
+            <li>14-day free pilot trial</li>
+            <li>Priority email support</li>
+          </ul>
+          <button class="secondary-btn" data-plan="Agency API">Request Pilot Access</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- MOBILE BOTTOM NAVIGATION -->
@@ -461,15 +531,19 @@
     </button>
     <button class="bottom-btn" data-view="analytics">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-      <span>Analytics</span>
+      <span>Stats</span>
     </button>
     <button class="bottom-btn" data-view="watchlist">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      <span>Watchlist</span>
+      <span>Saved</span>
     </button>
     <button class="bottom-btn" data-view="advisor">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span>Advisor</span>
+    </button>
+    <button class="bottom-btn" data-view="plans">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Plans</span>
     </button>
   </nav>
 

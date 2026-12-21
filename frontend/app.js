@@ -108,6 +108,11 @@ function initNav() {
   $$("[data-goto]").forEach((el) => {
     el.addEventListener("click", () => switchView(el.dataset.goto));
   });
+  $$("[data-plan]").forEach((el) => {
+    el.addEventListener("click", () => {
+      showToast(`${el.dataset.plan} opens in Phase 2 — all features are free during beta!`);
+    });
+  });
 }
 
 // ==================== PWA INSTALL & SW ====================

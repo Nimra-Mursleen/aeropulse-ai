@@ -110,7 +110,7 @@ function initNav() {
   });
   $$("[data-plan]").forEach((el) => {
     el.addEventListener("click", () => {
-      showToast(`${el.dataset.plan} opens in Phase 2 — all features are free during beta!`);
+      showToast(`${el.dataset.plan} opens in Phase 2 (JazzCash/Easypaisa/Card) — free during beta!`);
     });
   });
 }
@@ -162,6 +162,13 @@ async function loadHealth() {
   }
 }
 
+function formatAirportLabel(a, sep = " — ") {
+  if (a.city && a.city.trim().toUpperCase() !== a.code.trim().toUpperCase()) {
+    return `${a.code}${sep}${escapeHtml(a.city)}`;
+  }
+  return escapeHtml(a.code);
+}
+
 async function loadOptions() {
   const res = await fetch("/api/options");
   const data = await res.json();
@@ -175,13 +182,13 @@ async function loadOptions() {
 
   const originSel = $("#origin-select");
   originSel.innerHTML = data.origins
-    .map((a) => `<option value="${a.code}">${a.code} — ${escapeHtml(a.city)}</option>`)
+    .map((a) => `<option value="${a.code}">${formatAirportLabel(a)}</option>`)
     .join("");
   if (data.origins.some((a) => a.code === "ATL")) originSel.value = "ATL";
 
   const destSel = $("#dest-select");
   destSel.innerHTML = data.destinations
-    .map((a) => `<option value="${a.code}">${a.code} — ${escapeHtml(a.city)}</option>`)
+    .map((a) => `<option value="${a.code}">${formatAirportLabel(a)}</option>`)
     .join("");
   if (data.destinations.some((a) => a.code === "LAX")) destSel.value = "LAX";
 
@@ -233,6 +240,7 @@ async function runPrediction(overrideTime = null) {
 
     state.currentPrediction = data;
     state.chatHistory = [];
+    localStorage.setItem("aeropulse_last_query_v1", JSON.stringify(payload));
     renderPrediction(data);
     updateChatContext();
     renderChatWelcome();
@@ -241,7 +249,7 @@ async function runPrediction(overrideTime = null) {
     errEl.hidden = false;
   } finally {
     btn.disabled = false;
-    btn.querySelector(".btn-label").textContent = "Analyze Flight Risk";
+    btn.querySelector(".btn-label").textContent = "Check Delay Risk";
     btn.querySelector(".btn-spinner").hidden = true;
   }
 }
@@ -260,7 +268,12 @@ function renderPrediction(data) {
     $("#gauge-fill").style.strokeDashoffset = offset;
   });
   $("#gauge-value").textContent = `${data.probability.toFixed(1)}%`;
-  $("#risk-badge").textContent = data.prediction;
+  $("#risk-badge").textContent =
+    data.risk_code === "high"
+      ? "✕ HIGH RISK"
+      : data.risk_code === "moderate"
+      ? "! MODERATE RISK"
+      : "✓ ON TIME EXPECTED";
   $("#risk-meta").textContent = `${data.flight.airline_name} · ${data.flight.date} at ${data.flight.time}`;
 
   // Route overview
@@ -522,7 +535,7 @@ function renderAnalytics(data) {
   renderHorizontalBars(
     "#best-airports-list",
     (data.best_airports || []).map((ap) => ({
-      label: `${ap.code} · ${ap.city}`,
+      label: ap.city && ap.city !== ap.code ? `${ap.code} · ${ap.city}` : ap.code,
       display: `${ap.delay_rate.toFixed(1)}%`,
       pct: (ap.delay_rate / 40) * 100,
       tone: "low",
@@ -531,7 +544,7 @@ function renderAnalytics(data) {
   renderHorizontalBars(
     "#worst-airports-list",
     (data.worst_airports || []).map((ap) => ({
-      label: `${ap.code} · ${ap.city}`,
+      label: ap.city && ap.city !== ap.code ? `${ap.code} · ${ap.city}` : ap.code,
       display: `${ap.delay_rate.toFixed(1)}%`,
       pct: (ap.delay_rate / 40) * 100,
       tone: "high",
@@ -768,12 +781,70 @@ async function init() {
   $("#print-btn").addEventListener("click", () => window.print());
   $("#open-chat-btn").addEventListener("click", () => switchView("advisor"));
 
+  // Route preset quick chips (HCI: Recognition over recall)
+  $$("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [al, orig, dest] = btn.dataset.preset.split(",");
+      $("#airline-select").value = al;
+      $("#origin-select").value = orig;
+      $("#dest-select").value = dest;
+      validateRouteInline();
+      showToast(`Route set: ${orig} → ${dest}`);
+    });
+  });
+
+  // Reset form (HCI: User control & freedom)
+  $("#reset-form-btn").addEventListener("click", () => {
+    $("#airline-select").value = "DL";
+    $("#origin-select").value = "ATL";
+    $("#dest-select").value = "LAX";
+    if (state.options?.today) $("#date-input").value = state.options.today;
+    $("#time-input").value = "12:00";
+    syncQuickTimeChips("12:00");
+    $("#form-error").hidden = true;
+    showToast("Form reset");
+  });
+
+  // Live error prevention (HCI: Error prevention)
+  function validateRouteInline() {
+    const errEl = $("#form-error");
+    const same = $("#origin-select").value && $("#origin-select").value === $("#dest-select").value;
+    if (same) {
+      errEl.textContent = "Origin and destination cannot be the same airport. Please choose different cities.";
+      errEl.hidden = false;
+      $("#predict-btn").disabled = true;
+    } else {
+      errEl.hidden = true;
+      $("#predict-btn").disabled = false;
+    }
+  }
+  $("#origin-select").addEventListener("change", validateRouteInline);
+  $("#dest-select").addEventListener("change", validateRouteInline);
+
   $("#clear-watchlist-btn").addEventListener("click", () => {
+    if (!state.watchlist.length) return;
+    if (!window.confirm("Remove all saved flights from your Watchlist?")) return;
     state.watchlist = [];
     saveWatchlist();
     renderWatchlist();
     updateSaveButtonState();
     showToast("Watchlist cleared");
+  });
+
+  // Help modal (HCI: Help & documentation)
+  $("#help-btn").addEventListener("click", () => { $("#help-modal").hidden = false; });
+  $("#close-help-btn").addEventListener("click", () => { $("#help-modal").hidden = true; });
+  $("#got-it-help-btn").addEventListener("click", () => { $("#help-modal").hidden = true; });
+  $("#help-modal").addEventListener("click", (e) => {
+    if (e.target.id === "help-modal") $("#help-modal").hidden = true;
+  });
+
+  // Keyboard Escape closes modals
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      $("#settings-modal").hidden = true;
+      $("#help-modal").hidden = true;
+    }
   });
 
   // Chat bindings
@@ -809,6 +880,20 @@ async function init() {
   });
 
   await Promise.all([loadHealth(), loadOptions()]);
+
+  // Restore last searched route if saved locally (HCI: Efficiency)
+  try {
+    const last = JSON.parse(localStorage.getItem("aeropulse_last_query_v1") || "null");
+    if (last) {
+      if (last.airline) $("#airline-select").value = last.airline;
+      if (last.origin) $("#origin-select").value = last.origin;
+      if (last.dest) $("#dest-select").value = last.dest;
+      if (last.time) {
+        $("#time-input").value = last.time;
+        syncQuickTimeChips(last.time);
+      }
+    }
+  } catch {}
 }
 
 document.addEventListener("DOMContentLoaded", init);

@@ -154,7 +154,8 @@ async function loadHealth() {
       txt.textContent = "Model Error";
     }
     if (data.dataset_flights > 0) {
-      $("#hero-flights-badge").textContent = `${data.dataset_flights.toLocaleString()} Flights`;
+      const heroBadge = $("#hero-flights-badge");
+      if (heroBadge) heroBadge.textContent = `${data.dataset_flights.toLocaleString()} Flights`;
     }
   } catch {
     pill.classList.add("error");

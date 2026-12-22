@@ -1,4 +1,4 @@
-const CACHE_NAME = "aeropulse-v8";
+const CACHE_NAME = "aeropulse-v9";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

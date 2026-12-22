@@ -3,7 +3,6 @@
 const STORAGE_KEYS = {
   watchlist: "aeropulse_watchlist_v1",
   theme: "aeropulse_theme_v1",
-  groqKey: "aeropulse_groq_key_v1",
 };
 
 const state = {
@@ -52,10 +51,7 @@ function showToast(msg) {
 }
 
 function getHeaders() {
-  const headers = { "Content-Type": "application/json" };
-  const key = localStorage.getItem(STORAGE_KEYS.groqKey);
-  if (key) headers["X-Groq-Api-Key"] = key;
-  return headers;
+  return { "Content-Type": "application/json" };
 }
 
 function renderMarkdownLite(text) {
@@ -731,19 +727,6 @@ async function sendChat(text) {
   }
 }
 
-// ==================== SETTINGS MODAL ====================
-function openSettings() {
-  const h = state.health || {};
-  $("#system-grid").innerHTML = `
-    <div class="sys-item"><span>ML Model</span><strong>${h.model_loaded ? escapeHtml(h.model_type) : "Not loaded"}</strong></div>
-    <div class="sys-item"><span>Dataset Stats</span><strong>${(h.dataset_flights || 0).toLocaleString()} flights</strong></div>
-    <div class="sys-item"><span>RAG Knowledge</span><strong>${h.rag_docs || 0} docs (${escapeHtml(h.retrieval_mode || "tfidf")})</strong></div>
-    <div class="sys-item"><span>Server Groq Key</span><strong>${h.groq_configured ? "Configured (.env)" : "Not set (Local RAG)"}</strong></div>
-  `;
-  $("#groq-key-input").value = localStorage.getItem(STORAGE_KEYS.groqKey) || "";
-  $("#settings-modal").hidden = false;
-}
-
 function syncQuickTimeChips(timeVal) {
   $$(".quick-times .chip-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.time === timeVal);
@@ -843,7 +826,6 @@ async function init() {
   // Keyboard Escape closes modals
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      $("#settings-modal").hidden = true;
       $("#help-modal").hidden = true;
     }
   });
@@ -859,25 +841,6 @@ async function init() {
   $("#clear-chat-btn").addEventListener("click", () => {
     state.chatHistory = [];
     renderChatWelcome();
-  });
-
-  // Settings modal bindings
-  $("#settings-btn").addEventListener("click", openSettings);
-  $("#close-settings-btn").addEventListener("click", () => { $("#settings-modal").hidden = true; });
-  $("#settings-modal").addEventListener("click", (e) => {
-    if (e.target.id === "settings-modal") $("#settings-modal").hidden = true;
-  });
-  $("#save-key-btn").addEventListener("click", () => {
-    const val = $("#groq-key-input").value.trim();
-    if (val) localStorage.setItem(STORAGE_KEYS.groqKey, val);
-    else localStorage.removeItem(STORAGE_KEYS.groqKey);
-    $("#settings-modal").hidden = true;
-    showToast("Settings saved");
-  });
-  $("#clear-key-btn").addEventListener("click", () => {
-    localStorage.removeItem(STORAGE_KEYS.groqKey);
-    $("#groq-key-input").value = "";
-    showToast("Browser key cleared");
   });
 
   await Promise.all([loadHealth(), loadOptions()]);

@@ -32,17 +32,73 @@ def is_question_relevant(question: str) -> bool:
     return any(kw in q for kw in RELEVANT_KEYWORDS)
 
 
+PREFERRED_GROQ_MODELS = [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3-32b",
+    "llama-3.3-70b-versatile",
+]
+
+NON_CHAT_TOKENS = ("whisper", "guard", "tts", "orpheus", "playai", "embed", "safeguard", "compound")
+
+
 class AdvisorService:
     def __init__(self, retriever: KnowledgeRetriever):
         self.retriever = retriever
         self.default_api_key = os.getenv("GROQ_API_KEY") or None
         self.default_client = Groq(api_key=self.default_api_key) if self.default_api_key else None
+        self.active_model: Optional[str] = os.getenv("GROQ_MODEL") or None
 
     def _get_client(self, override_key: Optional[str] = None) -> Optional[Groq]:
         key = (override_key or "").strip()
         if key:
             return Groq(api_key=key)
         return self.default_client
+
+    def _candidate_models(self, client: Groq) -> List[str]:
+        candidates: List[str] = []
+        if self.active_model:
+            candidates.append(self.active_model)
+        for m in PREFERRED_GROQ_MODELS:
+            if m not in candidates:
+                candidates.append(m)
+        try:
+            live = [
+                m.id for m in client.models.list().data
+                if m.id and not any(tok in m.id.lower() for tok in NON_CHAT_TOKENS)
+            ]
+            # Prefer larger / newer active models first
+            for pref in PREFERRED_GROQ_MODELS:
+                if pref in live and pref not in candidates:
+                    candidates.insert(0, pref)
+            for mid in sorted(live):
+                if mid not in candidates:
+                    candidates.append(mid)
+            # Only keep IDs that actually exist on this Groq account
+            if live:
+                candidates = [c for c in candidates if c in live]
+        except Exception:
+            pass
+        return candidates or list(PREFERRED_GROQ_MODELS)
+
+    def _call_groq(self, client: Groq, messages: List[Dict], temperature: float, max_tokens: int):
+        last_err = None
+        for model_id in self._candidate_models(client)[:5]:
+            try:
+                resp = client.chat.completions.create(
+                    messages=messages,
+                    model=model_id,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+                self.active_model = model_id
+                return resp, model_id
+            except Exception as e:
+                last_err = e
+                if "NotFound" in type(e).__name__ or "model_not_found" in str(e) or "decommissioned" in str(e):
+                    continue
+                raise
+        raise last_err if last_err else RuntimeError("No active Groq chat model available")
 
     def has_key(self) -> bool:
         return bool(self.default_api_key)
@@ -185,14 +241,14 @@ Return STRICT JSON with NO markdown fences:
   "tips": ["actionable tip 1", "actionable tip 2", "actionable tip 3"]
 }}"""
             try:
-                resp = client.chat.completions.create(
+                resp, used_model = self._call_groq(
+                    client,
                     messages=[
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt},
                     ],
-                    model="llama-3.3-70b-versatile",
                     temperature=0.3,
-                    max_tokens=500,
+                    max_tokens=700,
                 )
                 raw = resp.choices[0].message.content or ""
                 parsed = self._extract_json(raw)
@@ -202,7 +258,7 @@ Return STRICT JSON with NO markdown fences:
                         "key_factors": parsed.get("key_factors", []),
                         "tips": parsed.get("tips", []),
                         "provider": "groq",
-                        "provider_label": "Groq AI · Llama 3.3 70B",
+                        "provider_label": f"Groq AI · {used_model.split('/')[-1]}",
                         "sources": [{"id": d["id"], "title": d["title"]} for d in docs],
                         "retrieval_mode": self.retriever.mode,
                     }
@@ -300,16 +356,16 @@ Return STRICT JSON with NO markdown fences:
                 if m.get("role") in ("user", "assistant") and m.get("content")
             ]
             try:
-                resp = client.chat.completions.create(
+                resp, used_model = self._call_groq(
+                    client,
                     messages=[system_msg, *safe_history, {"role": "user", "content": message}],
-                    model="llama-3.3-70b-versatile",
                     temperature=0.4,
-                    max_tokens=400,
+                    max_tokens=550,
                 )
                 return {
                     "reply": resp.choices[0].message.content,
                     "provider": "groq",
-                    "provider_label": "Groq AI · Llama 3.3 70B",
+                    "provider_label": f"Groq AI · {used_model.split('/')[-1]}",
                     "sources": sources,
                 }
             except Exception as e:

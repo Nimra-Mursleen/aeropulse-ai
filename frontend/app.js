@@ -144,10 +144,10 @@ async function loadHealth() {
     if (data.model_loaded) {
       pill.classList.add("ready");
       pill.classList.remove("error");
-      txt.textContent = data.groq_configured ? "ML + Groq Ready" : "ML + Local RAG";
+      txt.textContent = "Online";
     } else {
       pill.classList.add("error");
-      txt.textContent = "Model Error";
+      txt.textContent = "Unavailable";
     }
     if (data.dataset_flights > 0) {
       const heroBadge = $("#hero-flights-badge");
@@ -274,12 +274,13 @@ function renderPrediction(data) {
   $("#risk-meta").textContent = `${data.flight.airline_name} · ${data.flight.date} at ${data.flight.time}`;
 
   // Route overview
-  $("#model-tag").textContent = data.model_type || "ML Model";
+  $("#model-tag").textContent = "Forecast Model";
   $("#res-origin-code").textContent = data.flight.origin.code;
   $("#res-origin-city").textContent = data.flight.origin.city;
   $("#res-dest-code").textContent = data.flight.dest.code;
   $("#res-dest-city").textContent = data.flight.dest.city;
-  $("#res-distance").textContent = `${Math.round(data.flight.distance_miles).toLocaleString()} mi`;
+  const distKm = Math.round(data.flight.distance_miles * 1.60934);
+  $("#res-distance").textContent = `${distKm.toLocaleString()} km`;
   $("#res-duration").textContent = formatDuration(data.flight.est_duration_min);
   $("#res-route-rate").textContent = data.route_stats ? `${data.route_stats.delay_rate.toFixed(1)}%` : "N/A";
   $("#res-route-count").textContent = data.route_stats ? data.route_stats.flights.toLocaleString() : "N/A";
@@ -335,7 +336,7 @@ function renderPrediction(data) {
 
   // RAG Advisor
   const adv = data.rag_advice || {};
-  $("#advisor-provider").textContent = adv.provider_label || "RAG Advisor";
+  $("#advisor-provider").textContent = adv.provider_label || "AI Advisor";
   $("#advisor-interpretation").textContent = adv.risk_interpretation || "Advice unavailable.";
   $("#advisor-factors").innerHTML = (adv.key_factors || [])
     .map((f) => `<span class="factor-badge">${escapeHtml(f)}</span>`)
@@ -623,7 +624,7 @@ function renderWatchlist() {
         </div>
         <div class="watch-meta">
           <strong>${escapeHtml(w.flight.airline_name)}</strong> (${escapeHtml(w.flight.airline)})<br>
-          ${escapeHtml(w.flight.date)} at ${escapeHtml(w.flight.time)} · ${Math.round(w.flight.distance_miles)} mi
+          ${escapeHtml(w.flight.date)} at ${escapeHtml(w.flight.time)} · ${Math.round(w.flight.distance_miles * 1.60934).toLocaleString()} km
         </div>
         <div class="watch-meta">${escapeHtml(w.prediction)} · Best slot: <strong>${escapeHtml(w.best_time?.time || "—")}</strong></div>
         <div class="watch-actions">
@@ -762,6 +763,13 @@ async function init() {
   $("#time-input").addEventListener("input", (e) => syncQuickTimeChips(e.target.value));
 
   $("#save-watchlist-btn").addEventListener("click", toggleSaveCurrent);
+  // Hide Print button inside iOS standalone Home-Screen web apps (iOS ignores window.print())
+  const isIOSStandalone =
+    window.navigator.standalone === true ||
+    (window.matchMedia("(display-mode: standalone)").matches && /iPad|iPhone|iPod/.test(navigator.userAgent));
+  if (isIOSStandalone) {
+    $("#print-btn").hidden = true;
+  }
   $("#print-btn").addEventListener("click", () => window.print());
   $("#open-chat-btn").addEventListener("click", () => switchView("advisor"));
 

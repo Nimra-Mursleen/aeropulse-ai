@@ -180,7 +180,7 @@ class AdvisorService:
                 f"({best_airline['probability']:.1f}% risk)."
             )
         if flight["distance_miles"] and flight["distance_miles"] < 300:
-            tips.append("Under 300 miles: rail or driving may be a reliable backup if disruptions spike.")
+            tips.append("Under 480 km: rail or road travel may be a reliable backup if disruptions spike.")
         # Pull 1-2 grounded bullet tips from top retrieved doc
         for doc in docs[:2]:
             for line in doc["content"].splitlines():
@@ -193,7 +193,7 @@ class AdvisorService:
             "key_factors": key_factors,
             "tips": tips[:4],
             "provider": "local_rag",
-            "provider_label": "Local RAG Engine",
+            "provider_label": "Travel Advisor",
         }
 
     def generate_advice(self, prediction: Dict, api_key_override: Optional[str] = None) -> Dict:
@@ -221,7 +221,7 @@ class AdvisorService:
 Airline: {flight['airline_name']} ({flight['airline']})
 Route: {flight['origin']['code']} ({flight['origin']['city']}) -> {flight['dest']['code']} ({flight['dest']['city']})
 Date: {flight['date']} at {flight['time']}
-Distance: {flight['distance_miles']} miles
+Distance: {round(flight['distance_miles'] * 1.60934)} km
 
 === ML PREDICTION ===
 Delay Probability: {prediction['probability']:.1f}%
@@ -258,13 +258,14 @@ Return STRICT JSON with NO markdown fences:
                         "key_factors": parsed.get("key_factors", []),
                         "tips": parsed.get("tips", []),
                         "provider": "groq",
-                        "provider_label": f"Groq AI · {used_model.split('/')[-1]}",
+                        "provider_label": "AI Advisor",
+                        "model_used": used_model,
                         "sources": [{"id": d["id"], "title": d["title"]} for d in docs],
                         "retrieval_mode": self.retriever.mode,
                     }
             except Exception as e:
                 fallback = self._build_local_advice(prediction, docs)
-                fallback["note"] = f"Groq unavailable ({type(e).__name__}); using grounded local RAG."
+                fallback["note"] = "Using built-in travel advisor fallback."
                 fallback["sources"] = [{"id": d["id"], "title": d["title"]} for d in docs]
                 fallback["retrieval_mode"] = self.retriever.mode
                 return fallback
@@ -365,7 +366,8 @@ Return STRICT JSON with NO markdown fences:
                 return {
                     "reply": resp.choices[0].message.content,
                     "provider": "groq",
-                    "provider_label": f"Groq AI · {used_model.split('/')[-1]}",
+                    "provider_label": "AI Advisor",
+                    "model_used": used_model,
                     "sources": sources,
                 }
             except Exception as e:
@@ -373,7 +375,7 @@ Return STRICT JSON with NO markdown fences:
                 return {
                     "reply": reply,
                     "provider": "local_rag",
-                    "provider_label": f"Local RAG ({type(e).__name__} fallback)",
+                    "provider_label": "Travel Advisor",
                     "sources": sources,
                 }
 
